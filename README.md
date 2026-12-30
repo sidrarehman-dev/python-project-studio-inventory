@@ -511,7 +511,3 @@ Future improvements:
 - **GitHub Username:** sidrarehman-dev
 - **GitHub Repository URL:** https://github.com/sidrarehman-dev/python-project-studio-inventory
 - **Email:** sidrarehman.dev@gmail.com
-#   - p y t h o n - p r o j e c t - s t u d i o - i n v e n t o r y  
- #   - p y t h o n - p r o j e c t - s t u d i o - i n v e n t o r y  
- #   - p y t h o n - p r o j e c t - s t u d i o - i n v e n t o r y  
- 
