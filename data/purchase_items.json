@@ -1,0 +1,202 @@
+[
+  {
+    "purchase_item_id": 1,
+    "purchase_id": 1,
+    "product_id": 1,
+    "quantity": 20,
+    "unit_cost": 1200.0,
+    "subtotal": 24000.0
+  },
+  {
+    "purchase_item_id": 2,
+    "purchase_id": 1,
+    "product_id": 2,
+    "quantity": 15,
+    "unit_cost": 2500.0,
+    "subtotal": 37500.0
+  },
+  {
+    "purchase_item_id": 3,
+    "purchase_id": 1,
+    "product_id": 9,
+    "quantity": 6,
+    "unit_cost": 4000.0,
+    "subtotal": 24000.0
+  },
+  {
+    "purchase_item_id": 4,
+    "purchase_id": 1,
+    "product_id": 11,
+    "quantity": 30,
+    "unit_cost": 350.0,
+    "subtotal": 10500.0
+  },
+  {
+    "purchase_item_id": 5,
+    "purchase_id": 1,
+    "product_id": 12,
+    "quantity": 8,
+    "unit_cost": 2800.0,
+    "subtotal": 22400.0
+  },
+  {
+    "purchase_item_id": 6,
+    "purchase_id": 2,
+    "product_id": 3,
+    "quantity": 40,
+    "unit_cost": 1450.0,
+    "subtotal": 58000.0
+  },
+  {
+    "purchase_item_id": 7,
+    "purchase_id": 2,
+    "product_id": 4,
+    "quantity": 30,
+    "unit_cost": 520.0,
+    "subtotal": 15600.0
+  },
+  {
+    "purchase_item_id": 8,
+    "purchase_id": 2,
+    "product_id": 10,
+    "quantity": 50,
+    "unit_cost": 160.0,
+    "subtotal": 8000.0
+  },
+  {
+    "purchase_item_id": 9,
+    "purchase_id": 2,
+    "product_id": 13,
+    "quantity": 25,
+    "unit_cost": 1150.0,
+    "subtotal": 28750.0
+  },
+  {
+    "purchase_item_id": 10,
+    "purchase_id": 3,
+    "product_id": 5,
+    "quantity": 120,
+    "unit_cost": 180.0,
+    "subtotal": 21600.0
+  },
+  {
+    "purchase_item_id": 11,
+    "purchase_id": 3,
+    "product_id": 6,
+    "quantity": 60,
+    "unit_cost": 300.0,
+    "subtotal": 18000.0
+  },
+  {
+    "purchase_item_id": 12,
+    "purchase_id": 3,
+    "product_id": 19,
+    "quantity": 20,
+    "unit_cost": 850.0,
+    "subtotal": 17000.0
+  },
+  {
+    "purchase_item_id": 13,
+    "purchase_id": 4,
+    "product_id": 7,
+    "quantity": 12,
+    "unit_cost": 3200.0,
+    "subtotal": 38400.0
+  },
+  {
+    "purchase_item_id": 14,
+    "purchase_id": 4,
+    "product_id": 8,
+    "quantity": 50,
+    "unit_cost": 450.0,
+    "subtotal": 22500.0
+  },
+  {
+    "purchase_item_id": 15,
+    "purchase_id": 4,
+    "product_id": 18,
+    "quantity": 15,
+    "unit_cost": 1100.0,
+    "subtotal": 16500.0
+  },
+  {
+    "purchase_item_id": 16,
+    "purchase_id": 5,
+    "product_id": 14,
+    "quantity": 40,
+    "unit_cost": 420.0,
+    "subtotal": 16800.0
+  },
+  {
+    "purchase_item_id": 17,
+    "purchase_id": 5,
+    "product_id": 15,
+    "quantity": 60,
+    "unit_cost": 260.0,
+    "subtotal": 15600.0
+  },
+  {
+    "purchase_item_id": 18,
+    "purchase_id": 5,
+    "product_id": 20,
+    "quantity": 48,
+    "unit_cost": 180.0,
+    "subtotal": 8640.0
+  },
+  {
+    "purchase_item_id": 19,
+    "purchase_id": 6,
+    "product_id": 16,
+    "quantity": 20,
+    "unit_cost": 900.0,
+    "subtotal": 18000.0
+  },
+  {
+    "purchase_item_id": 20,
+    "purchase_id": 6,
+    "product_id": 17,
+    "quantity": 10,
+    "unit_cost": 2400.0,
+    "subtotal": 24000.0
+  },
+  {
+    "purchase_item_id": 21,
+    "purchase_id": 7,
+    "product_id": 1,
+    "quantity": 10,
+    "unit_cost": 1200.0,
+    "subtotal": 12000.0
+  },
+  {
+    "purchase_item_id": 22,
+    "purchase_id": 7,
+    "product_id": 11,
+    "quantity": 20,
+    "unit_cost": 350.0,
+    "subtotal": 7000.0
+  },
+  {
+    "purchase_item_id": 23,
+    "purchase_id": 8,
+    "product_id": 10,
+    "quantity": 20,
+    "unit_cost": 160.0,
+    "subtotal": 3200.0
+  },
+  {
+    "purchase_item_id": 24,
+    "purchase_id": 8,
+    "product_id": 4,
+    "quantity": 10,
+    "unit_cost": 520.0,
+    "subtotal": 5200.0
+  },
+  {
+    "purchase_item_id": 25,
+    "purchase_id": 9,
+    "product_id": 5,
+    "quantity": 40,
+    "unit_cost": 180.0,
+    "subtotal": 7200.0
+  }
+]

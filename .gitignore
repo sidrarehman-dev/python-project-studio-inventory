@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.corrupted.bak
+*.tmp
+.DS_Store
+
+exports/
+backups/

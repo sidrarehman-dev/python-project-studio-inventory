@@ -1,0 +1,50 @@
+[
+  {
+    "supplier_id": 1,
+    "supplier_name": "TechSource Traders",
+    "contact_person": "Imran Sheikh",
+    "phone": "0300-1234567",
+    "email": "sales@techsource.example.pk",
+    "address": "Hall Road, Lahore"
+  },
+  {
+    "supplier_id": 2,
+    "supplier_name": "FreshMart Wholesale",
+    "contact_person": "Bilal Hussain",
+    "phone": "0321-7654321",
+    "email": "orders@freshmart.example.pk",
+    "address": "Shah Alam Market, Lahore"
+  },
+  {
+    "supplier_id": 3,
+    "supplier_name": "OfficePlus Supplies",
+    "contact_person": "Nadia Aslam",
+    "phone": "0333-4567890",
+    "email": "info@officeplus.example.pk",
+    "address": "Urdu Bazaar, Lahore"
+  },
+  {
+    "supplier_id": 4,
+    "supplier_name": "HomeCare Distributors",
+    "contact_person": "Usman Tariq",
+    "phone": "0345-9876543",
+    "email": "contact@homecare.example.pk",
+    "address": "College Road, Rawalpindi"
+  },
+  {
+    "supplier_id": 5,
+    "supplier_name": "GlowLine Distributors",
+    "contact_person": "Amina Tariq",
+    "phone": "0322-5550147",
+    "email": "orders@glowline.example.pk",
+    "address": "Main Boulevard, Faisalabad"
+  },
+  {
+    "supplier_id": 6,
+    "supplier_name": "FitGear Wholesale",
+    "contact_person": "Hamza Iqbal",
+    "phone": "0334-5550192",
+    "email": "sales@fitgear.example.pk",
+    "address": "Stadium Road, Karachi"
+  }
+]

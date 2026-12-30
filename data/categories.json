@@ -1,0 +1,32 @@
+[
+  {
+    "category_id": 1,
+    "category_name": "Electronics",
+    "description": "Electronic gadgets and accessories"
+  },
+  {
+    "category_id": 2,
+    "category_name": "Groceries",
+    "description": "Daily food and household grocery items"
+  },
+  {
+    "category_id": 3,
+    "category_name": "Stationery",
+    "description": "Office and school stationery"
+  },
+  {
+    "category_id": 4,
+    "category_name": "Home Appliances",
+    "description": "Small appliances and lighting for the home"
+  },
+  {
+    "category_id": 5,
+    "category_name": "Personal Care",
+    "description": "Shampoo, soap and everyday care products"
+  },
+  {
+    "category_id": 6,
+    "category_name": "Sports & Fitness",
+    "description": "Exercise and fitness equipment"
+  }
+]

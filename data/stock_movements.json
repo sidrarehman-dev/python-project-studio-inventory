@@ -1,0 +1,605 @@
+[
+  {
+    "movement_id": 1,
+    "product_id": 1,
+    "movement_type": "IN",
+    "quantity": 20,
+    "reference_id": 1,
+    "movement_date": "2026-11-21",
+    "remarks": "Purchase #1"
+  },
+  {
+    "movement_id": 2,
+    "product_id": 2,
+    "movement_type": "IN",
+    "quantity": 15,
+    "reference_id": 1,
+    "movement_date": "2026-11-21",
+    "remarks": "Purchase #1"
+  },
+  {
+    "movement_id": 3,
+    "product_id": 9,
+    "movement_type": "IN",
+    "quantity": 6,
+    "reference_id": 1,
+    "movement_date": "2026-11-21",
+    "remarks": "Purchase #1"
+  },
+  {
+    "movement_id": 4,
+    "product_id": 11,
+    "movement_type": "IN",
+    "quantity": 30,
+    "reference_id": 1,
+    "movement_date": "2026-11-21",
+    "remarks": "Purchase #1"
+  },
+  {
+    "movement_id": 5,
+    "product_id": 12,
+    "movement_type": "IN",
+    "quantity": 8,
+    "reference_id": 1,
+    "movement_date": "2026-11-21",
+    "remarks": "Purchase #1"
+  },
+  {
+    "movement_id": 6,
+    "product_id": 3,
+    "movement_type": "IN",
+    "quantity": 40,
+    "reference_id": 2,
+    "movement_date": "2026-11-22",
+    "remarks": "Purchase #2"
+  },
+  {
+    "movement_id": 7,
+    "product_id": 4,
+    "movement_type": "IN",
+    "quantity": 30,
+    "reference_id": 2,
+    "movement_date": "2026-11-22",
+    "remarks": "Purchase #2"
+  },
+  {
+    "movement_id": 8,
+    "product_id": 10,
+    "movement_type": "IN",
+    "quantity": 50,
+    "reference_id": 2,
+    "movement_date": "2026-11-22",
+    "remarks": "Purchase #2"
+  },
+  {
+    "movement_id": 9,
+    "product_id": 13,
+    "movement_type": "IN",
+    "quantity": 25,
+    "reference_id": 2,
+    "movement_date": "2026-11-22",
+    "remarks": "Purchase #2"
+  },
+  {
+    "movement_id": 10,
+    "product_id": 5,
+    "movement_type": "IN",
+    "quantity": 120,
+    "reference_id": 3,
+    "movement_date": "2026-11-22",
+    "remarks": "Purchase #3"
+  },
+  {
+    "movement_id": 11,
+    "product_id": 6,
+    "movement_type": "IN",
+    "quantity": 60,
+    "reference_id": 3,
+    "movement_date": "2026-11-22",
+    "remarks": "Purchase #3"
+  },
+  {
+    "movement_id": 12,
+    "product_id": 19,
+    "movement_type": "IN",
+    "quantity": 20,
+    "reference_id": 3,
+    "movement_date": "2026-11-22",
+    "remarks": "Purchase #3"
+  },
+  {
+    "movement_id": 13,
+    "product_id": 7,
+    "movement_type": "IN",
+    "quantity": 12,
+    "reference_id": 4,
+    "movement_date": "2026-11-23",
+    "remarks": "Purchase #4"
+  },
+  {
+    "movement_id": 14,
+    "product_id": 8,
+    "movement_type": "IN",
+    "quantity": 50,
+    "reference_id": 4,
+    "movement_date": "2026-11-23",
+    "remarks": "Purchase #4"
+  },
+  {
+    "movement_id": 15,
+    "product_id": 18,
+    "movement_type": "IN",
+    "quantity": 15,
+    "reference_id": 4,
+    "movement_date": "2026-11-23",
+    "remarks": "Purchase #4"
+  },
+  {
+    "movement_id": 16,
+    "product_id": 14,
+    "movement_type": "IN",
+    "quantity": 40,
+    "reference_id": 5,
+    "movement_date": "2026-11-24",
+    "remarks": "Purchase #5"
+  },
+  {
+    "movement_id": 17,
+    "product_id": 15,
+    "movement_type": "IN",
+    "quantity": 60,
+    "reference_id": 5,
+    "movement_date": "2026-11-24",
+    "remarks": "Purchase #5"
+  },
+  {
+    "movement_id": 18,
+    "product_id": 20,
+    "movement_type": "IN",
+    "quantity": 48,
+    "reference_id": 5,
+    "movement_date": "2026-11-24",
+    "remarks": "Purchase #5"
+  },
+  {
+    "movement_id": 19,
+    "product_id": 16,
+    "movement_type": "IN",
+    "quantity": 20,
+    "reference_id": 6,
+    "movement_date": "2026-11-24",
+    "remarks": "Purchase #6"
+  },
+  {
+    "movement_id": 20,
+    "product_id": 17,
+    "movement_type": "IN",
+    "quantity": 10,
+    "reference_id": 6,
+    "movement_date": "2026-11-24",
+    "remarks": "Purchase #6"
+  },
+  {
+    "movement_id": 21,
+    "product_id": 1,
+    "movement_type": "OUT",
+    "quantity": -3,
+    "reference_id": 1,
+    "movement_date": "2026-11-25",
+    "remarks": "Sale #1"
+  },
+  {
+    "movement_id": 22,
+    "product_id": 5,
+    "movement_type": "OUT",
+    "quantity": -10,
+    "reference_id": 1,
+    "movement_date": "2026-11-25",
+    "remarks": "Sale #1"
+  },
+  {
+    "movement_id": 23,
+    "product_id": 10,
+    "movement_type": "OUT",
+    "quantity": -10,
+    "reference_id": 1,
+    "movement_date": "2026-11-25",
+    "remarks": "Sale #1"
+  },
+  {
+    "movement_id": 24,
+    "product_id": 2,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 2,
+    "movement_date": "2026-11-26",
+    "remarks": "Sale #2"
+  },
+  {
+    "movement_id": 25,
+    "product_id": 7,
+    "movement_type": "OUT",
+    "quantity": -1,
+    "reference_id": 2,
+    "movement_date": "2026-11-26",
+    "remarks": "Sale #2"
+  },
+  {
+    "movement_id": 26,
+    "product_id": 14,
+    "movement_type": "OUT",
+    "quantity": -4,
+    "reference_id": 2,
+    "movement_date": "2026-11-26",
+    "remarks": "Sale #2"
+  },
+  {
+    "movement_id": 27,
+    "product_id": 9,
+    "movement_type": "OUT",
+    "quantity": -6,
+    "reference_id": 3,
+    "movement_date": "2026-11-28",
+    "remarks": "Sale #3"
+  },
+  {
+    "movement_id": 28,
+    "product_id": 1,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 3,
+    "movement_date": "2026-11-28",
+    "remarks": "Sale #3"
+  },
+  {
+    "movement_id": 29,
+    "product_id": 12,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 3,
+    "movement_date": "2026-11-28",
+    "remarks": "Sale #3"
+  },
+  {
+    "movement_id": 30,
+    "product_id": 3,
+    "movement_type": "OUT",
+    "quantity": -5,
+    "reference_id": 4,
+    "movement_date": "2026-11-30",
+    "remarks": "Sale #4"
+  },
+  {
+    "movement_id": 31,
+    "product_id": 4,
+    "movement_type": "OUT",
+    "quantity": -6,
+    "reference_id": 4,
+    "movement_date": "2026-11-30",
+    "remarks": "Sale #4"
+  },
+  {
+    "movement_id": 32,
+    "product_id": 13,
+    "movement_type": "OUT",
+    "quantity": -3,
+    "reference_id": 4,
+    "movement_date": "2026-11-30",
+    "remarks": "Sale #4"
+  },
+  {
+    "movement_id": 33,
+    "product_id": 15,
+    "movement_type": "OUT",
+    "quantity": -8,
+    "reference_id": 4,
+    "movement_date": "2026-11-30",
+    "remarks": "Sale #4"
+  },
+  {
+    "movement_id": 34,
+    "product_id": 1,
+    "movement_type": "IN",
+    "quantity": 10,
+    "reference_id": 7,
+    "movement_date": "2026-12-02",
+    "remarks": "Purchase #7"
+  },
+  {
+    "movement_id": 35,
+    "product_id": 11,
+    "movement_type": "IN",
+    "quantity": 20,
+    "reference_id": 7,
+    "movement_date": "2026-12-02",
+    "remarks": "Purchase #7"
+  },
+  {
+    "movement_id": 36,
+    "product_id": 11,
+    "movement_type": "OUT",
+    "quantity": -12,
+    "reference_id": 5,
+    "movement_date": "2026-12-03",
+    "remarks": "Sale #5"
+  },
+  {
+    "movement_id": 37,
+    "product_id": 6,
+    "movement_type": "OUT",
+    "quantity": -10,
+    "reference_id": 5,
+    "movement_date": "2026-12-03",
+    "remarks": "Sale #5"
+  },
+  {
+    "movement_id": 38,
+    "product_id": 19,
+    "movement_type": "OUT",
+    "quantity": -4,
+    "reference_id": 5,
+    "movement_date": "2026-12-03",
+    "remarks": "Sale #5"
+  },
+  {
+    "movement_id": 39,
+    "product_id": 10,
+    "movement_type": "IN",
+    "quantity": 20,
+    "reference_id": 8,
+    "movement_date": "2026-12-05",
+    "remarks": "Purchase #8"
+  },
+  {
+    "movement_id": 40,
+    "product_id": 4,
+    "movement_type": "IN",
+    "quantity": 10,
+    "reference_id": 8,
+    "movement_date": "2026-12-05",
+    "remarks": "Purchase #8"
+  },
+  {
+    "movement_id": 41,
+    "product_id": 10,
+    "movement_type": "OUT",
+    "quantity": -30,
+    "reference_id": 6,
+    "movement_date": "2026-12-06",
+    "remarks": "Sale #6"
+  },
+  {
+    "movement_id": 42,
+    "product_id": 20,
+    "movement_type": "OUT",
+    "quantity": -48,
+    "reference_id": 6,
+    "movement_date": "2026-12-06",
+    "remarks": "Sale #6"
+  },
+  {
+    "movement_id": 43,
+    "product_id": 5,
+    "movement_type": "OUT",
+    "quantity": -15,
+    "reference_id": 6,
+    "movement_date": "2026-12-06",
+    "remarks": "Sale #6"
+  },
+  {
+    "movement_id": 44,
+    "product_id": 5,
+    "movement_type": "IN",
+    "quantity": 40,
+    "reference_id": 9,
+    "movement_date": "2026-12-08",
+    "remarks": "Purchase #9"
+  },
+  {
+    "movement_id": 45,
+    "product_id": 2,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 7,
+    "movement_date": "2026-12-09",
+    "remarks": "Sale #7"
+  },
+  {
+    "movement_id": 46,
+    "product_id": 8,
+    "movement_type": "OUT",
+    "quantity": -8,
+    "reference_id": 7,
+    "movement_date": "2026-12-09",
+    "remarks": "Sale #7"
+  },
+  {
+    "movement_id": 47,
+    "product_id": 18,
+    "movement_type": "OUT",
+    "quantity": -3,
+    "reference_id": 7,
+    "movement_date": "2026-12-09",
+    "remarks": "Sale #7"
+  },
+  {
+    "movement_id": 48,
+    "product_id": 16,
+    "movement_type": "OUT",
+    "quantity": -4,
+    "reference_id": 7,
+    "movement_date": "2026-12-09",
+    "remarks": "Sale #7"
+  },
+  {
+    "movement_id": 49,
+    "product_id": 17,
+    "movement_type": "OUT",
+    "quantity": -1,
+    "reference_id": 7,
+    "movement_date": "2026-12-09",
+    "remarks": "Sale #7"
+  },
+  {
+    "movement_id": 50,
+    "product_id": 8,
+    "movement_type": "ADJUSTMENT",
+    "quantity": -2,
+    "reference_id": 0,
+    "movement_date": "2026-12-10",
+    "remarks": "Two bulbs damaged in storage"
+  },
+  {
+    "movement_id": 51,
+    "product_id": 1,
+    "movement_type": "OUT",
+    "quantity": -3,
+    "reference_id": 8,
+    "movement_date": "2026-12-12",
+    "remarks": "Sale #8"
+  },
+  {
+    "movement_id": 52,
+    "product_id": 11,
+    "movement_type": "OUT",
+    "quantity": -9,
+    "reference_id": 8,
+    "movement_date": "2026-12-12",
+    "remarks": "Sale #8"
+  },
+  {
+    "movement_id": 53,
+    "product_id": 12,
+    "movement_type": "OUT",
+    "quantity": -3,
+    "reference_id": 8,
+    "movement_date": "2026-12-12",
+    "remarks": "Sale #8"
+  },
+  {
+    "movement_id": 54,
+    "product_id": 16,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 8,
+    "movement_date": "2026-12-12",
+    "remarks": "Sale #8"
+  },
+  {
+    "movement_id": 55,
+    "product_id": 17,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 8,
+    "movement_date": "2026-12-12",
+    "remarks": "Sale #8"
+  },
+  {
+    "movement_id": 56,
+    "product_id": 3,
+    "movement_type": "OUT",
+    "quantity": -4,
+    "reference_id": 9,
+    "movement_date": "2026-12-15",
+    "remarks": "Sale #9"
+  },
+  {
+    "movement_id": 57,
+    "product_id": 4,
+    "movement_type": "OUT",
+    "quantity": -6,
+    "reference_id": 9,
+    "movement_date": "2026-12-15",
+    "remarks": "Sale #9"
+  },
+  {
+    "movement_id": 58,
+    "product_id": 10,
+    "movement_type": "OUT",
+    "quantity": -22,
+    "reference_id": 9,
+    "movement_date": "2026-12-15",
+    "remarks": "Sale #9"
+  },
+  {
+    "movement_id": 59,
+    "product_id": 13,
+    "movement_type": "OUT",
+    "quantity": -4,
+    "reference_id": 9,
+    "movement_date": "2026-12-15",
+    "remarks": "Sale #9"
+  },
+  {
+    "movement_id": 60,
+    "product_id": 15,
+    "movement_type": "OUT",
+    "quantity": -12,
+    "reference_id": 9,
+    "movement_date": "2026-12-15",
+    "remarks": "Sale #9"
+  },
+  {
+    "movement_id": 61,
+    "product_id": 14,
+    "movement_type": "OUT",
+    "quantity": -9,
+    "reference_id": 9,
+    "movement_date": "2026-12-15",
+    "remarks": "Sale #9"
+  },
+  {
+    "movement_id": 62,
+    "product_id": 5,
+    "movement_type": "OUT",
+    "quantity": -10,
+    "reference_id": 10,
+    "movement_date": "2026-12-18",
+    "remarks": "Sale #10"
+  },
+  {
+    "movement_id": 63,
+    "product_id": 6,
+    "movement_type": "OUT",
+    "quantity": -8,
+    "reference_id": 10,
+    "movement_date": "2026-12-18",
+    "remarks": "Sale #10"
+  },
+  {
+    "movement_id": 64,
+    "product_id": 8,
+    "movement_type": "OUT",
+    "quantity": -6,
+    "reference_id": 10,
+    "movement_date": "2026-12-18",
+    "remarks": "Sale #10"
+  },
+  {
+    "movement_id": 65,
+    "product_id": 7,
+    "movement_type": "OUT",
+    "quantity": -3,
+    "reference_id": 10,
+    "movement_date": "2026-12-18",
+    "remarks": "Sale #10"
+  },
+  {
+    "movement_id": 66,
+    "product_id": 18,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 10,
+    "movement_date": "2026-12-18",
+    "remarks": "Sale #10"
+  },
+  {
+    "movement_id": 67,
+    "product_id": 19,
+    "movement_type": "OUT",
+    "quantity": -2,
+    "reference_id": 10,
+    "movement_date": "2026-12-18",
+    "remarks": "Sale #10"
+  }
+]
