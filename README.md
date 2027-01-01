@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-green)
 ![Storage](https://img.shields.io/badge/storage-JSON-orange)
-![Tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-64%20passing-brightgreen)
 
 ## 1. Project Title
 
@@ -45,14 +45,14 @@ Listings and reports use aligned boxed tables with right-aligned numbers and mon
 - **Category Management** — add, view, search (by ID or name), update, and delete. A category that still has products cannot be deleted.
 - **Supplier Management** — add, view, search by ID or name, update, and delete. A supplier referenced by products or purchases cannot be deleted. Email format is validated.
 - **Product Management** — add, view, search by ID or name, view full details with category and supplier names (including stock value, potential sale value and margin per unit), update, delete, and **global search** across products, categories and suppliers with one keyword (products also match on category/supplier name). Each product must reference an existing category and supplier; IDs must be unique; prices and quantities cannot be negative. Products with purchase, sale or stock-movement history cannot be deleted. Opening stock is recorded as an IN stock movement. Product listings include a per-product **Stock Value** column (quantity × purchase price).
-- **Purchase Management** — select an existing supplier, add multiple products with quantities and unit costs, review a confirmation summary showing subtotals, total and the stock level each product will reach, then confirm. Only on confirmation is stock increased and an IN movement recorded for each item. Full purchase history is available.
-- **Sales Management** — enter the customer name, add multiple products and quantities, review a confirmation summary (including remaining stock after the sale), and confirm. Available stock is checked first (repeated products are combined before the check), so a sale with insufficient stock is rejected without changing anything. On confirmation, stock is deducted, OUT movements are recorded and a receipt is displayed. Sales history and re-printing a receipt by sale ID are also available.
+- **Purchase Management** — select an existing supplier, add multiple products with quantities and unit costs, review a confirmation summary, then either confirm now (stock increases, IN movements recorded) or save as **Pending** (stock unchanged). A Pending purchase can later be **completed** (stock increases exactly once) or **cancelled**; Completed/Cancelled purchases cannot change state again. Reports and totals count **Completed purchases only**. Full purchase history (all statuses) is available.
+- **Sales Management** — enter the customer name, add multiple products and quantities, review a confirmation summary (including remaining stock after the sale), and confirm. Available stock is checked first (repeated products are combined before the check), so a sale with insufficient stock is rejected without changing anything. On confirmation, stock is deducted, OUT movements are recorded and a receipt is displayed. Each sale item also stores the product's **unit_cost at sale time**, so later price changes never rewrite past profit. Sales history and re-printing a receipt by sale ID are also available.
 - **Stock Management** — view current stock with status, manually adjust a quantity with a mandatory reason (recorded as an ADJUSTMENT movement showing the signed difference), view the full movement history or the history of one product, list low-stock products (quantity above zero but at or below the reorder level), out-of-stock products, and a combined **Stock Alerts** list.
 - **Product Relationship Reports** — the four required join-like reports plus relationship queries (products by category, products by supplier, purchases by supplier, items in a sale, all transactions for a product). See Section 5.
 - **Filtering and Sorting** — product and transaction filters and `sorted()`-based sorting. See Section 6.
-- **Inventory Reports and Analytics** — inventory report (with category-wise stock summary), supplier, sales and purchase reports, **category-wise stock summary**, **top selling products** (with revenue) and highest stock-value products, **CSV export** of products / low-stock alerts / sales / purchases into `exports/`, and **backup/restore** of all JSON data into timestamped folders under `backups/` (restore validates every backup file before replacing anything).
-- **Validation and exception handling** — duplicate IDs, missing foreign keys, negative prices/quantities, empty names, invalid emails and insufficient stock all produce clear error messages instead of crashes. Numeric menu input is re-prompted when invalid.
-- **JSON persistence** — data loads at startup and is saved after every successful change. Missing files are created automatically; a corrupted file is backed up with a `.corrupted.bak` suffix, a warning is shown, and that list starts empty instead of crashing the program.
+- **Inventory Reports and Analytics** — inventory report (with category-wise stock summary), supplier, sales and purchase reports, **category-wise stock summary**, **top selling products** (with revenue), highest stock-value products, a **profit report** (revenue, cost and profit per sale; old sales without a stored unit cost are marked *estimated* using the current purchase price), **CSV export** of products / low-stock alerts / sales / purchases into `exports/`, and **backup/restore** of all JSON data into timestamped folders under `backups/` (restore validates every backup file before replacing anything).
+- **Validation and exception handling** — duplicate IDs, duplicate category names (case-insensitive, trimmed; pre-existing duplicates only warn, nothing is deleted), missing foreign keys, negative or non-finite (`nan`/`inf`) prices/costs, empty names, invalid emails and insufficient stock all produce clear error messages instead of crashes. Every record is validated through its model on load and on restore, including duplicate IDs and foreign keys, with the file and record named. Numeric menu input is re-prompted when invalid.
+- **JSON persistence** — data loads at startup and is saved after every successful change. Missing files are created automatically. A **corrupted file is never replaced with an empty list**: a timestamped backup copy is saved, the original is left untouched, a clear error is shown and the program stops. Saving all eight files is **journalled** (temp files + journal + replace, rolled forward on next load after a crash), and a failed operation rolls the in-memory data back unchanged. CSV exports escape text cells starting with `=`, `+`, `-`, `@`, tab or carriage return to prevent spreadsheet formula injection (numeric cells are untouched).
 
 ### How the features map to the marking criteria
 
@@ -67,7 +67,7 @@ Listings and reports use aligned boxed tables with right-aligned numbers and mon
 | Reports, calculations, and analytics | 5 | Menu 9, dashboard, category summary, top products, CSV export |
 | Python code structure, validation, and exception handling | 5 | `models/` + `services/` layers, type hints, docstrings |
 | JSON persistence and data handling | 3 | `data/` JSON files, atomic saves, backup/restore |
-| README.md, screenshots, testing, and GitHub submission | 7 | This README, `screenshots/`, 48 automated tests |
+| README.md, screenshots, testing, and GitHub submission | 7 | This README, `screenshots/`, 64 automated tests |
 
 ## 4. Database Design
 
@@ -81,23 +81,23 @@ The system has eight entities. Each record is a dictionary in a list, stored in 
 | Purchases | purchase_id, supplier_id, purchase_date, total_amount, status | purchase_id | supplier_id → Suppliers |
 | Purchase Items | purchase_item_id, purchase_id, product_id, quantity, unit_cost, subtotal | purchase_item_id | purchase_id → Purchases, product_id → Products |
 | Sales | sale_id, customer_name, sale_date, total_amount | sale_id | — |
-| Sale Items | sale_item_id, sale_id, product_id, quantity, unit_price, subtotal | sale_item_id | sale_id → Sales, product_id → Products |
+| Sale Items | sale_item_id, sale_id, product_id, quantity, unit_price, unit_cost, subtotal | sale_item_id | sale_id → Sales, product_id → Products |
 | Stock Movements | movement_id, product_id, movement_type (IN / OUT / ADJUSTMENT), quantity, reference_id, movement_date, remarks | movement_id | product_id → Products |
 
 Relationships:
 
-| Relationship | Type | Explanation |
+| Relationship | Cardinality (mandatory/optional) | Explanation |
 | --- | --- | --- |
-| Category → Products | One-to-Many | One category can contain multiple products. |
-| Supplier → Products | One-to-Many | One supplier can supply multiple products. |
-| Supplier → Purchases | One-to-Many | One supplier can have multiple purchase records. |
-| Purchase → Purchase Items | One-to-Many | One purchase can contain multiple items. |
-| Product → Purchase Items | One-to-Many | A product can appear in multiple purchases. |
-| Sale → Sale Items | One-to-Many | One sale can contain multiple items. |
-| Product → Sale Items | One-to-Many | A product can appear in multiple sales. |
-| Product → Stock Movements | One-to-Many | A product can have multiple stock movement records. |
+| Category → Products | 1 : 0..N | Each product must belong to exactly one category (mandatory parent); a category may have zero or many products (optional children). Category names are unique case-insensitively. |
+| Supplier → Products | 1 : 0..N | Each product must have exactly one supplier; a supplier may supply zero or many products. |
+| Supplier → Purchases | 1 : 0..N | Each purchase must be from exactly one supplier; a supplier may have zero or many purchases. |
+| Purchase → Purchase Items | 1 : 1..N | Each item belongs to exactly one purchase; a purchase must contain at least one item. |
+| Product → Purchase Items | 1 : 0..N | Each purchase item is for exactly one product; a product may appear in zero or many purchases. |
+| Sale → Sale Items | 1 : 1..N | Each item belongs to exactly one sale; a sale must contain at least one item. |
+| Product → Sale Items | 1 : 0..N | Each sale item is for exactly one product; a product may appear in zero or many sales. |
+| Product → Stock Movements | 1 : 0..N | Each movement is for exactly one product; a product may have zero or many movements. |
 
-**Many-to-many relationships** are resolved through junction entities: **Sales ↔ Products** through **Sale Items**, and **Purchases ↔ Products** through **Purchase Items**. Each junction row also stores the quantity, price/cost and subtotal for that line, which belong to the relationship rather than to either side alone. In Stock Movements, `reference_id` holds the related purchase or sale ID (0 for opening stock and manual adjustments) and `remarks` explains the change.
+**Many-to-many relationships** are resolved through junction entities: **Sales ↔ Products** through **Sale Items**, and **Purchases ↔ Products** through **Purchase Items**. Each junction row also stores the quantity, price/cost and subtotal for that line, which belong to the relationship rather than to either side alone. In Stock Movements, `reference_id` holds the related purchase or sale ID (0 for opening stock and manual adjustments) and `remarks` explains the change. **`reference_id` is a polymorphic reference, not a true foreign key**: depending on `movement_type` it points to a Purchases row, a Sales row, or nothing (0), so it cannot be enforced as a single foreign key and is validated only as an integer. `product_id`, by contrast, is a true foreign key to Products. Purchases carry a `status` of `Pending`, `Completed` or `Cancelled` (older records without a status default to `Completed` — the migration rule). Sale Items carry `unit_cost` from sale time; **migration:** old sale items without `unit_cost` still load unchanged, and their profit is reported as *estimated* from the product's current purchase price.
 
 Integrity rules enforced in code:
 
@@ -111,7 +111,7 @@ Only foreign-key IDs are stored in related records (for example a product stores
 
 ### ER Diagram
 
-The diagram below is an original, simple light-theme design for this project: clean entity tables on a white background with a cool colour palette (blues, teals, mint greens, and a soft violet for Products), small PK/FK tags, and logical schema data types (`INT`, `VARCHAR`, `DECIMAL(10,2)`, `DATE`, `TEXT` — JSON storage keeps numbers as numbers and text values as strings). Products sits exactly in the centre, and the other seven entities are arranged around it in a numbered clockwise sequence — 1 Categories, 2 Suppliers, 3 Purchases, 4 Purchase Items, 5 Stock Movements, 6 Sales, 7 Sale Items — so the flow from master data through purchases and stock to sales reads clearly at a glance. Each connector is labelled "1" at the parent end and "N" at the child end, and a compact "How to read" legend explains the notation, the two many-to-many relationships, and exact cardinality (each child belongs to exactly one parent, while a parent may have zero or many children).
+The diagram below is an original, simple light-theme design for this project: clean entity tables on a white background with a cool colour palette (blues, teals, mint greens, and a soft violet for Products), small PK/FK tags, and logical schema data types (`INT`, `VARCHAR`, `DECIMAL(10,2)`, `DATE`, `TEXT` — JSON storage keeps numbers as numbers and text values as strings). Products sits exactly in the centre, and the other seven entities are arranged around it in a numbered clockwise sequence — 1 Categories, 2 Suppliers, 3 Purchases, 4 Purchase Items, 5 Stock Movements, 6 Sales, 7 Sale Items — so the flow from master data through purchases and stock to sales reads clearly at a glance. Each connector is labelled "1" at the parent end and "0..N" (or "1..N" for purchase/sale items) at the child end, and a compact "How to read" legend explains mandatory/optional cardinality (each child must belong to exactly one parent, while a parent may have zero or many children — except purchases/sales, which must have at least one item), the two many-to-many relationships, the unique category name, purchase statuses, the nullable old-sale `unit_cost`, and why `reference_id` is a polymorphic reference rather than a true foreign key.
 
 ![ER Diagram](database_design/inventory_erd.png)
 
@@ -174,9 +174,9 @@ Example from the sample data: filtering Electronics products priced between Rs. 
 - **Conditions and loops** — menu loops, validation checks, stock-status decisions.
 - **Functions and classes** — one service class per module, dataclass models with validation in `__post_init__`, type hints and docstrings on public functions.
 - **String handling** — `strip()`, `lower()` for case-insensitive search, f-strings, currency formatting and aligned boxed tables.
-- **Exception handling** — `ValueError` for business-rule violations, caught in the menu layer and shown as clear `[ERROR]` messages; `json.JSONDecodeError` handling for corrupted files; `EOFError`/`KeyboardInterrupt` for clean exit.
+- **Exception handling** — `ValueError` for business-rule violations, caught in the menu layer and shown as clear `[ERROR]` messages; `json.JSONDecodeError` handling for corrupted files (timestamped backup, original untouched, program stops with a clear `DataError`, no traceback); `math.isfinite()` rejection of `nan`/`inf` prices and costs; `EOFError`/`KeyboardInterrupt` for clean exit.
 - **Filtering, sorting, searching, aggregation and grouping** — list comprehensions, `sorted()` with key functions, `Counter` and `defaultdict` in reports.
-- **File handling** — JSON reading/writing with `json.load`/`json.dump`, atomic save via a temporary file plus `os.replace`, automatic file creation, corrupted-file backup, timestamped data backup/restore, and CSV export with the `csv` module.
+- **File handling** — JSON reading/writing with `json.load`/`json.dump`, journalled multi-file save (temp files + journal + `os.replace`, crash recovery on next load), in-memory rollback on failed operations, automatic file creation, corrupted-file backup, CSV formula-injection escaping, timestamped data backup/restore, and CSV export with the `csv` module.
 - **Dates** — `datetime.date.today().isoformat()` for transaction and movement dates, timestamps in export/backup file names.
 - **Terminal awareness** — ANSI colour only when `sys.stdout.isatty()` and `NO_COLOR` is not set, so piped output and screenshots stay clean.
 
@@ -186,7 +186,15 @@ Only the Python standard library is used; there are no external dependencies.
 
 ```text
 python-project-studio-inventory/
-├── main.py                     # Menu-driven CLI (dashboard, menus, input, display)
+├── main.py                     # Thin entry point (python main.py)
+├── index.html                  # Standalone HTML dashboard preview (browser)
+├── menus/                      # CLI menus split from main.py
+│   ├── app.py                  # InventoryApp wiring + main menu
+│   ├── helpers.py              # Presentation, tables, input prompts
+│   ├── display.py              # Dashboard and listing displays
+│   ├── catalog_menus.py        # Category / supplier / product menus
+│   ├── transaction_menus.py    # Purchase / sales / stock menus
+│   └── report_menus.py         # Relationship, filtering, reports menus
 ├── models/                     # Entity definitions + field validation
 │   ├── category.py
 │   ├── supplier.py
@@ -218,14 +226,15 @@ python-project-studio-inventory/
 ├── screenshots/                # 22 screenshots of the running application
 ├── tests/
 │   ├── test_inventory.py       # 33 core automated tests (unittest)
-│   └── test_new_features.py    # 15 tests: dashboard, search, export, backup
+│   ├── test_new_features.py    # 15 tests: dashboard, search, export, backup
+│   └── test_improvements.py    # 16 tests: data safety, profit, pending purchases
 ├── exports/                    # Created automatically by CSV export (git-ignored)
 ├── backups/                    # Created automatically by backup (git-ignored)
 ├── README.md
 └── .gitignore
 ```
 
-Architecture: `main.py` only handles the dashboard, menus, input and display. All rules (validation, stock updates, joins, reports, export, backup) live in `services/`, and field-level validation lives in `models/`, so each part can be explained and tested separately. Services share one in-memory store (a dict of lists of dicts) loaded by `DataService` at startup and saved back to JSON after every successful change.
+Architecture: `main.py` is a thin entry point; the `menus/` package handles the dashboard, menus, input and display. All rules (validation, stock updates, joins, reports, export, backup) live in `services/`, and field-level validation lives in `models/`, so each part can be explained and tested separately. Services share one in-memory store (a dict of lists of dicts) loaded by `DataService` at startup and saved back to JSON after every successful change.
 
 ## 9. Installation and Execution
 
@@ -317,6 +326,18 @@ Best-Selling Product    : Sugar 1kg (62 sold)
 Highest-Value Sale      : Sale #3 to Ali Raza (Rs. 46,800.00)
 ```
 
+### Profit report summary (menu 9 → 10, sample data)
+
+The sample sales predate stored unit costs, so their profit is estimated
+from current purchase prices and marked as such:
+
+```text
+Total Revenue : Rs. 249,320.00
+Total Cost    : Rs. 175,510.00
+Total Profit  : Rs. 73,810.00
+[ALERT] Old sales without a stored unit cost use the current purchase price; estimated profit: Rs. 73,810.00.
+```
+
 ### Invalid input handling
 
 Trying to sell more than the available stock is rejected and stock is left unchanged:
@@ -327,7 +348,7 @@ Trying to sell more than the available stock is rejected and stock is left uncha
 
 ## 11. Screenshots
 
-All screenshots below are genuine captures of the running application using the included sample data.
+All screenshots below are genuine captures of the running application using the included sample data. **Screenshots to retake after the improvement pass** (menu text changed; do not reuse the old captures for these): 06 purchase creation (now offers Pending), 17 supplier and purchase reports (Completed-only totals), and a new profit-report screenshot (menu 9 → 10) plus a Pending purchase complete/cancel screenshot should be added. The remaining screenshots are unchanged.
 
 **Dashboard and main application menu** — store header, date, quick stats and stock alert.
 
@@ -419,7 +440,7 @@ All screenshots below are genuine captures of the running application using the 
 
 ## 12. Testing and Test Results
 
-Automated tests live in `tests/test_inventory.py` (33 core tests) and `tests/test_new_features.py` (15 tests for the dashboard, global search, extra analytics, CSV export, backup/restore and presentation helpers) and use only the standard-library `unittest` framework. Each test runs against a fresh temporary data folder, so the sample data is never modified.
+Automated tests live in `tests/test_inventory.py` (33 core tests), `tests/test_new_features.py` (15 tests for the dashboard, global search, extra analytics, CSV export, backup/restore and presentation helpers) and `tests/test_improvements.py` (16 tests for corrupted-data handling, finite prices, load/restore validation, atomic saving and rollback, duplicate category names, CSV formula injection, sale unit cost and profit, the Pending purchase flow, and the menu-module split) and use only the standard-library `unittest` framework. Each test runs against a fresh temporary data folder, so the sample data is never modified.
 
 Run them with:
 
@@ -427,7 +448,7 @@ Run them with:
 python -m unittest discover -s tests -v
 ```
 
-**Result: 48 tests ran, all passed (`OK`).**
+**Result: 64 tests ran, all passed (`OK`).**
 
 | # | Test Case | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- |
@@ -463,7 +484,7 @@ python -m unittest discover -s tests -v
 | 30 | Sales report | Revenue, best seller, highest sale, grouping correct | Correct | Pass |
 | 31 | Purchase report | Expenditure, most purchased, grouping correct | Correct | Pass |
 | 32 | Missing JSON files | Created automatically; data reloads after save | Created and reloaded | Pass |
-| 33 | Corrupted JSON file | Backed up as `.corrupted.bak`, warning shown, list starts empty | As expected | Pass |
+| 33 | Corrupted JSON file | Timestamped backup saved, original untouched, clear error and program stops (never emptied) | As expected | Pass |
 | 34 | Dashboard statistics | Counts, stock value and alert counts correct | Correct | Pass |
 | 35 | Per-product stock value in joined rows | Quantity × purchase price | Correct | Pass |
 | 36 | Global search across entities | Matches by name, category and supplier | Correct | Pass |
@@ -479,6 +500,22 @@ python -m unittest discover -s tests -v
 | 46 | Restore latest with no backup | Clear error | Raised | Pass |
 | 47 | Table rendering when piped | No ANSI codes; money formatted | Correct | Pass |
 | 48 | Money formatting | `Rs. 12,500.00` style output | Correct | Pass |
+| 49 | `nan`/`inf` prices and costs | Rejected everywhere (`math.isfinite`) | Rejected | Pass |
+| 50 | Duplicate ID in stored data | Load stops, file and record named | As expected | Pass |
+| 51 | Broken foreign key / invalid record in stored data | Load stops, file and record named | As expected | Pass |
+| 52 | Restore backup with invalid records | Rejected; current data untouched | Rejected | Pass |
+| 53 | Existing sample data after schema changes | Loads unchanged (migration defaults) | Loads | Pass |
+| 54 | Save failure during a sale | Memory and disk rolled back unchanged | As expected | Pass |
+| 55 | Crash midway through multi-file save | Journal recovery finishes save consistently on next load | As expected | Pass |
+| 56 | Duplicate category name (case/space variants) | Add/update blocked | Blocked | Pass |
+| 57 | Pre-existing duplicate category names | Warning shown, nothing deleted | As expected | Pass |
+| 58 | CSV formula injection (`=`, `+`, `-`, `@`, tab, CR) | Text cells escaped, numbers untouched | As expected | Pass |
+| 59 | Sale stores unit_cost at sale time | Later price change does not alter profit | As expected | Pass |
+| 60 | Old sale without unit_cost | Profit marked estimated | As expected | Pass |
+| 61 | Pending purchase | Stock/movements unchanged until completed | As expected | Pass |
+| 62 | Complete Pending purchase twice / cancel Completed | Second completion and cancel rejected; stock increased once | As expected | Pass |
+| 63 | Cancel Pending; report totals | Stock unchanged; totals count Completed only | As expected | Pass |
+| 64 | Menu modules split | `main.py` entry point imports `menus.app.InventoryApp` | As expected | Pass |
 
 The CLI was also smoke-tested by piping menu choices through the application (dashboard, product listing, global search, relationship reports, filtering, inventory/sales/category/top-product reports, CSV export, backup, then Exit) and confirming it runs without errors and the JSON sample data remains unchanged afterwards.
 
@@ -486,11 +523,10 @@ The CLI was also smoke-tested by piping menu choices through the application (da
 
 Limitations:
 
-- Command-line interface only; there is no graphical or web interface.
+- Command-line interface for data entry; `index.html` is a read-only HTML dashboard preview of the sample data, not a live web interface.
 - Single-user application: JSON files are not safe for simultaneous use by multiple processes.
 - No login/authentication or user roles.
 - Sale unit price always comes from the product's current selling price (no discounts or taxes).
-- Purchase status is recorded as "Completed"; there is no pending/cancelled purchase workflow in the menu.
 - Dates use the system date; back-dated transactions cannot be entered from the menu.
 - Search is substring-based; there is no fuzzy search or pagination for very large lists.
 - Restore always uses the latest backup; choosing an older backup is not offered in the menu.

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from models.category import Category
-from services.data_service import ensure_unique_id, find_by_id
+from services.data_service import ensure_unique_id, find_by_id, atomic
 
 if TYPE_CHECKING:
     from services.data_service import DataService
@@ -33,6 +33,7 @@ class CategoryService:
         """The live list of category records in the store."""
         return self.store["categories"]
 
+    @atomic
     def add_category(
         self, category_id: int, category_name: str, description: str = ""
     ) -> Record:
@@ -41,10 +42,23 @@ class CategoryService:
         Raises ValueError if the ID is already used or a field is invalid.
         """
         ensure_unique_id(self.categories, "category_id", category_id, "Category")
+        self._check_unique_name(category_name)
         category = Category(category_id, category_name, description)
         self.categories.append(category.to_dict())
         self.data_service.save_entity(self.store, "categories")
         return category.to_dict()
+
+    def _check_unique_name(self, name: str, exclude_id: int | None = None) -> None:
+        """Block duplicate names, ignoring case and surrounding spaces."""
+        wanted = str(name).strip().casefold()
+        for category in self.categories:
+            if category["category_id"] == exclude_id:
+                continue
+            if category["category_name"].strip().casefold() == wanted:
+                raise ValueError(
+                    f"Category name '{str(name).strip()}' already exists "
+                    f"(ID {category['category_id']})."
+                )
 
     def list_categories(self) -> list[Record]:
         """Return all categories, sorted by ID."""
@@ -65,6 +79,7 @@ class CategoryService:
                 results.append(category)
         return results
 
+    @atomic
     def update_category(
         self,
         category_id: int,
@@ -79,6 +94,8 @@ class CategoryService:
         existing = self.get_category(category_id)
         if existing is None:
             raise ValueError(f"Category ID {category_id} does not exist.")
+        if category_name is not None:
+            self._check_unique_name(category_name, exclude_id=category_id)
         updated = Category(
             category_id=category_id,
             category_name=(
@@ -92,6 +109,7 @@ class CategoryService:
         self.data_service.save_entity(self.store, "categories")
         return existing
 
+    @atomic
     def delete_category(self, category_id: int) -> Record:
         """Delete a category and return the removed record.
 

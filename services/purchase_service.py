@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from models.purchase import Purchase, PurchaseItem
-from services.data_service import find_by_id, next_id
+from services.data_service import find_by_id, next_id, atomic
 from services.stock_service import StockService
 
 if TYPE_CHECKING:
@@ -38,7 +38,7 @@ class PurchaseService:
 
     # ------------------------------------------------------------------
     def prepare_purchase(
-        self, supplier_id: int, items: list[Record]
+        self, supplier_id: int, items: list[Record], status: str = "Completed"
     ) -> tuple[Record, list[Record]]:
         """Validate a purchase and return (purchase_dict, item_dicts).
 
@@ -75,18 +75,31 @@ class PurchaseService:
             purchase_id=purchase_id,
             supplier_id=supplier_id,
             total_amount=round(total, 2),
-            status="Completed",
+            status=status,
         )
         return purchase.to_dict(), prepared_items
 
+    @atomic
     def confirm_purchase(self, purchase: Record, items: list[Record]) -> Record:
         """Apply a prepared purchase: save records, increase stock, log IN.
 
         ``purchase`` and ``items`` are the dicts returned by
         ``prepare_purchase``. Returns the stored purchase record.
         """
+        if purchase.get("status") == "Cancelled":
+            raise ValueError("A cancelled purchase cannot be confirmed.")
         self.store["purchases"].append(purchase)
         self.store["purchase_items"].extend(items)
+        if purchase.get("status") == "Pending":
+            # Pending: record only, stock and movements untouched.
+            self.data_service.save_all(self.store)
+            return purchase
+        self._apply_stock(purchase, items)
+        self.data_service.save_all(self.store)
+        return purchase
+
+    def _apply_stock(self, purchase: Record, items: list[Record]) -> None:
+        """Increase stock and log IN movements (Completed purchases)."""
         for item in items:
             product = find_by_id(
                 self.store["products"], "product_id", item["product_id"]
@@ -99,12 +112,54 @@ class PurchaseService:
                 reference_id=purchase["purchase_id"],
                 remarks=f"Purchase #{purchase['purchase_id']}",
             )
+
+    @atomic
+    def complete_purchase(self, purchase_id: int) -> Record:
+        """Complete a Pending purchase: stock increases exactly once."""
+        purchase = find_by_id(self.store["purchases"], "purchase_id", purchase_id)
+        if purchase is None:
+            raise ValueError(f"Purchase ID {purchase_id} does not exist.")
+        if purchase["status"] != "Pending":
+            raise ValueError(
+                f"Only a Pending purchase can be completed; "
+                f"purchase #{purchase_id} is {purchase['status']}."
+            )
+        items = self.purchase_items(purchase_id)
+        if not items:
+            raise ValueError(f"Purchase #{purchase_id} has no items.")
+        for item in items:
+            if find_by_id(self.store["products"], "product_id",
+                          item["product_id"]) is None:
+                raise ValueError(f"Product ID {item['product_id']} does not exist.")
+        purchase["status"] = "Completed"
+        self._apply_stock(purchase, items)
         self.data_service.save_all(self.store)
         return purchase
 
-    def create_purchase(self, supplier_id: int, items: list[Record]) -> Record:
-        """Convenience wrapper: prepare and immediately confirm."""
-        purchase, prepared_items = self.prepare_purchase(supplier_id, items)
+    @atomic
+    def cancel_purchase(self, purchase_id: int) -> Record:
+        """Cancel a Pending purchase; stock is never changed."""
+        purchase = find_by_id(self.store["purchases"], "purchase_id", purchase_id)
+        if purchase is None:
+            raise ValueError(f"Purchase ID {purchase_id} does not exist.")
+        if purchase["status"] != "Pending":
+            raise ValueError(
+                f"Only a Pending purchase can be cancelled; "
+                f"purchase #{purchase_id} is {purchase['status']}."
+            )
+        purchase["status"] = "Cancelled"
+        self.data_service.save_all(self.store)
+        return purchase
+
+    def create_purchase(
+        self, supplier_id: int, items: list[Record], status: str = "Completed"
+    ) -> Record:
+        """Convenience wrapper: prepare and immediately confirm.
+
+        With status="Pending" the purchase is recorded without
+        changing stock until complete_purchase() is called.
+        """
+        purchase, prepared_items = self.prepare_purchase(supplier_id, items, status)
         return self.confirm_purchase(purchase, prepared_items)
 
     # ------------------------------------------------------------------

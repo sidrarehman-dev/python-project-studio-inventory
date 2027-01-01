@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from models.product import Product
 from models.stock_movement import StockMovement
-from services.data_service import ensure_unique_id, find_by_id, next_id
+from services.data_service import ensure_unique_id, find_by_id, next_id, atomic
 
 if TYPE_CHECKING:
     from services.data_service import DataService
@@ -57,6 +57,7 @@ class ProductService:
         if find_by_id(self.store["suppliers"], "supplier_id", supplier_id) is None:
             raise ValueError(f"Supplier ID {supplier_id} does not exist.")
 
+    @atomic
     def add_product(
         self,
         product_id: int,
@@ -144,6 +145,7 @@ class ProductService:
         )
         return details
 
+    @atomic
     def update_product(self, product_id: int, **changes: Any) -> Record:
         """Update a product's fields and return the updated record.
 
@@ -188,6 +190,7 @@ class ProductService:
             for movement in self.store["stock_movements"]
         )
 
+    @atomic
     def delete_product(self, product_id: int) -> Record:
         """Delete a product and return the removed record.
 

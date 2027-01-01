@@ -11,6 +11,7 @@ Purchase Items.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 from datetime import date
 from typing import Any
@@ -46,6 +47,8 @@ class Purchase:
         self.supplier_id = int(self.supplier_id)
         if not self.purchase_date:
             self.purchase_date = date.today().isoformat()
+        if not math.isfinite(float(self.total_amount)):
+            raise ValueError("Purchase total must be a finite number.")
         self.total_amount = round(float(self.total_amount), 2)
         if self.total_amount < 0:
             raise ValueError("Purchase total cannot be negative.")
@@ -100,6 +103,8 @@ class PurchaseItem:
         self.unit_cost = float(self.unit_cost)
         if self.quantity <= 0:
             raise ValueError("Purchase quantity must be greater than zero.")
+        if not math.isfinite(self.unit_cost):
+            raise ValueError("Unit cost must be a finite number.")
         if self.unit_cost < 0:
             raise ValueError("Unit cost cannot be negative.")
         # Subtotal is always derived, so it can never disagree with

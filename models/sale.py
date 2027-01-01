@@ -2,7 +2,7 @@
 
 Sales: sale_id (PK), customer_name, sale_date, total_amount.
 Sale Items: sale_item_id (PK), sale_id (FK), product_id (FK), quantity,
-unit_price, subtotal.
+unit_price, unit_cost, subtotal.
 
 Sales and Products have a many-to-many relationship, resolved through
 Sale Items.
@@ -10,6 +10,7 @@ Sale Items.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 from datetime import date
 from typing import Any
@@ -41,6 +42,8 @@ class Sale:
             raise ValueError("Customer name cannot be empty.")
         if not self.sale_date:
             self.sale_date = date.today().isoformat()
+        if not math.isfinite(float(self.total_amount)):
+            raise ValueError("Sale total must be a finite number.")
         self.total_amount = round(float(self.total_amount), 2)
         if self.total_amount < 0:
             raise ValueError("Sale total cannot be negative.")
@@ -70,6 +73,9 @@ class SaleItem:
         product_id: ID of the product sold.
         quantity: Number of units sold; must be greater than zero.
         unit_price: Non-negative price charged per unit.
+        unit_cost: Cost per unit at sale time (for profit). None only
+            for old records created before this field existed; profit
+            for those is estimated from the current purchase price.
         subtotal: ``quantity * unit_price`` rounded to 2 decimals; always
             derived in ``__post_init__``, whatever value is passed in.
     """
@@ -79,6 +85,7 @@ class SaleItem:
     product_id: int
     quantity: int
     unit_price: float
+    unit_cost: float | None = None
     subtotal: float = 0.0
 
     def __post_init__(self) -> None:
@@ -90,13 +97,28 @@ class SaleItem:
         self.unit_price = float(self.unit_price)
         if self.quantity <= 0:
             raise ValueError("Sale quantity must be greater than zero.")
+        if not math.isfinite(self.unit_price):
+            raise ValueError("Unit price must be a finite number.")
         if self.unit_price < 0:
             raise ValueError("Unit price cannot be negative.")
+        if self.unit_cost is not None:
+            self.unit_cost = float(self.unit_cost)
+            if not math.isfinite(self.unit_cost):
+                raise ValueError("Unit cost must be a finite number.")
+            if self.unit_cost < 0:
+                raise ValueError("Unit cost cannot be negative.")
         self.subtotal = round(self.quantity * self.unit_price, 2)
 
     def to_dict(self) -> dict[str, Any]:
-        """Return this item as a plain dict, ready for JSON storage."""
-        return asdict(self)
+        """Return this item as a plain dict, ready for JSON storage.
+
+        ``unit_cost`` is omitted when None so old records keep their
+        original shape (migration: missing means estimated profit).
+        """
+        data = asdict(self)
+        if data["unit_cost"] is None:
+            del data["unit_cost"]
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SaleItem:
@@ -107,5 +129,7 @@ class SaleItem:
             product_id=int(data["product_id"]),
             quantity=int(data["quantity"]),
             unit_price=float(data["unit_price"]),
+            unit_cost=(None if data.get("unit_cost") is None
+                       else float(data["unit_cost"])),
             subtotal=float(data.get("subtotal", 0)),
         )

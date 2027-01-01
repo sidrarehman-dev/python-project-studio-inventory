@@ -9,6 +9,7 @@ from the related records when needed (no duplicated details).
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 from datetime import date
 from typing import Any
@@ -55,6 +56,10 @@ class Product:
         self.supplier_id = int(self.supplier_id)
         self.purchase_price = float(self.purchase_price)
         self.selling_price = float(self.selling_price)
+        if not math.isfinite(self.purchase_price):
+            raise ValueError("Purchase price must be a finite number.")
+        if not math.isfinite(self.selling_price):
+            raise ValueError("Selling price must be a finite number.")
         if self.purchase_price < 0:
             raise ValueError("Purchase price cannot be negative.")
         if self.selling_price < 0:

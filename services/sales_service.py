@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from models.sale import Sale, SaleItem
-from services.data_service import find_by_id, next_id
+from services.data_service import find_by_id, next_id, atomic
 from services.stock_service import StockService
 
 if TYPE_CHECKING:
@@ -79,6 +79,7 @@ class SalesService:
                 product_id=product_id,
                 quantity=quantity,
                 unit_price=product["selling_price"],
+                unit_cost=product["purchase_price"],
             )
             prepared_items.append(item.to_dict())
             total += item.subtotal
@@ -91,6 +92,7 @@ class SalesService:
         )
         return sale.to_dict(), prepared_items
 
+    @atomic
     def confirm_sale(self, sale: Record, items: list[Record]) -> Record:
         """Apply a prepared sale: save records, deduct stock, log OUT.
 

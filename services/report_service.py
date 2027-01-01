@@ -7,15 +7,21 @@ IDs, and names/details are matched from the related lists at report time.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from services.data_service import find_by_id
 from services.product_service import stock_status
 from services.stock_service import StockService
 
+if TYPE_CHECKING:
+    from services.data_service import DataService
+
+Record = dict[str, Any]
+Store = dict[str, list[Record]]
+
 
 class ReportService:
-    def __init__(self, store, data_service):
+    def __init__(self, store: Store, data_service: DataService) -> None:
         self.store = store
         self.data_service = data_service
         self.stock_service = StockService(store, data_service)
@@ -23,19 +29,19 @@ class ReportService:
     # ------------------------------------------------------------------
     # Name lookups (the "join" step)
     # ------------------------------------------------------------------
-    def _category_name(self, category_id):
+    def _category_name(self, category_id: int) -> str:
         category = find_by_id(self.store["categories"], "category_id", category_id)
         return category["category_name"] if category else "Unknown"
 
-    def _supplier_name(self, supplier_id):
+    def _supplier_name(self, supplier_id: int) -> str:
         supplier = find_by_id(self.store["suppliers"], "supplier_id", supplier_id)
         return supplier["supplier_name"] if supplier else "Unknown"
 
-    def _product_name(self, product_id):
+    def _product_name(self, product_id: int) -> str:
         product = find_by_id(self.store["products"], "product_id", product_id)
         return product["product_name"] if product else "Unknown"
 
-    def _enrich_product(self, product):
+    def _enrich_product(self, product: Record) -> Record:
         row = dict(product)
         row["category_name"] = self._category_name(product["category_id"])
         row["supplier_name"] = self._supplier_name(product["supplier_id"])
@@ -54,7 +60,7 @@ class ReportService:
     # ------------------------------------------------------------------
     # Required combined (join-like) reports
     # ------------------------------------------------------------------
-    def product_category_supplier_report(self):
+    def product_category_supplier_report(self) -> list[Record]:
         return [
             self._enrich_product(product)
             for product in sorted(
@@ -62,7 +68,7 @@ class ReportService:
             )
         ]
 
-    def purchase_join_report(self):
+    def purchase_join_report(self) -> list[Record]:
         rows = []
         for purchase in sorted(
             self.store["purchases"], key=lambda p: p["purchase_id"]
@@ -81,7 +87,7 @@ class ReportService:
             )
         return rows
 
-    def sale_join_report(self):
+    def sale_join_report(self) -> list[Record]:
         rows = []
         for sale in sorted(self.store["sales"], key=lambda s: s["sale_id"]):
             items = [
@@ -92,13 +98,13 @@ class ReportService:
             rows.append({**sale, "items": items})
         return rows
 
-    def product_movement_report(self, product_id=None):
+    def product_movement_report(self, product_id: int | None = None) -> list[Record]:
         return self.stock_service.movement_history(product_id)
 
     # ------------------------------------------------------------------
     # Relationship queries
     # ------------------------------------------------------------------
-    def products_by_category(self, category_id):
+    def products_by_category(self, category_id: int) -> list[Record]:
         if find_by_id(self.store["categories"], "category_id", category_id) is None:
             raise ValueError(f"Category ID {category_id} does not exist.")
         return [
@@ -107,7 +113,7 @@ class ReportService:
             if p["category_id"] == category_id
         ]
 
-    def products_by_supplier(self, supplier_id):
+    def products_by_supplier(self, supplier_id: int) -> list[Record]:
         if find_by_id(self.store["suppliers"], "supplier_id", supplier_id) is None:
             raise ValueError(f"Supplier ID {supplier_id} does not exist.")
         return [
@@ -116,7 +122,7 @@ class ReportService:
             if p["supplier_id"] == supplier_id
         ]
 
-    def purchases_by_supplier(self, supplier_id):
+    def purchases_by_supplier(self, supplier_id: int) -> list[Record]:
         if find_by_id(self.store["suppliers"], "supplier_id", supplier_id) is None:
             raise ValueError(f"Supplier ID {supplier_id} does not exist.")
         return [
@@ -125,7 +131,7 @@ class ReportService:
             if row["supplier_id"] == supplier_id
         ]
 
-    def items_in_sale(self, sale_id):
+    def items_in_sale(self, sale_id: int) -> list[Record]:
         if find_by_id(self.store["sales"], "sale_id", sale_id) is None:
             raise ValueError(f"Sale ID {sale_id} does not exist.")
         return [
@@ -134,7 +140,7 @@ class ReportService:
             if item["sale_id"] == sale_id
         ]
 
-    def transactions_for_product(self, product_id):
+    def transactions_for_product(self, product_id: int) -> dict[str, Any]:
         """All purchases, sales and movements that mention one product."""
         if find_by_id(self.store["products"], "product_id", product_id) is None:
             raise ValueError(f"Product ID {product_id} does not exist.")
@@ -182,12 +188,12 @@ class ReportService:
     # ------------------------------------------------------------------
     def filter_products(
         self,
-        category_id=None,
-        supplier_id=None,
-        min_price=None,
-        max_price=None,
-        status=None,
-    ):
+        category_id: int | None = None,
+        supplier_id: int | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+        status: str | None = None,
+    ) -> list[Record]:
         """Filter by category, supplier, selling-price range, stock status.
 
         ``status`` is one of 'available' (quantity > 0), 'low' or 'out'.
@@ -215,11 +221,11 @@ class ReportService:
 
     def filter_transactions(
         self,
-        transaction_type=None,
-        date=None,
-        supplier_id=None,
-        product_id=None,
-    ):
+        transaction_type: str | None = None,
+        date: str | None = None,
+        supplier_id: int | None = None,
+        product_id: int | None = None,
+    ) -> list[Record]:
         """Filter purchases/sales by type, date, supplier and product.
 
         ``transaction_type`` is 'purchase', 'sale' or None for both. Dates
@@ -253,7 +259,7 @@ class ReportService:
     # ------------------------------------------------------------------
     # Sorting (all use sorted() with explicit keys)
     # ------------------------------------------------------------------
-    def sort_products(self, key, reverse=False):
+    def sort_products(self, key: str, reverse: bool = False) -> list[Record]:
         keys = {
             "name": lambda p: p["product_name"].lower(),
             "selling_price": lambda p: p["selling_price"],
@@ -265,14 +271,14 @@ class ReportService:
         enriched = [self._enrich_product(p) for p in self.store["products"]]
         return sorted(enriched, key=keys[key], reverse=reverse)
 
-    def sort_purchases_by_date(self, reverse=False):
+    def sort_purchases_by_date(self, reverse: bool = False) -> list[Record]:
         return sorted(
             self.purchase_join_report(),
             key=lambda p: (p["purchase_date"], p["purchase_id"]),
             reverse=reverse,
         )
 
-    def sort_sales(self, key="date", reverse=False):
+    def sort_sales(self, key: str = "date", reverse: bool = False) -> list[Record]:
         keys = {
             "date": lambda s: (s["sale_date"], s["sale_id"]),
             "total_amount": lambda s: s["total_amount"],
@@ -284,7 +290,7 @@ class ReportService:
     # ------------------------------------------------------------------
     # Reports and analytics
     # ------------------------------------------------------------------
-    def inventory_report(self):
+    def inventory_report(self) -> dict[str, Any]:
         products = self.store["products"]
         priced = sorted(products, key=lambda p: p["selling_price"])
         return {
@@ -309,15 +315,15 @@ class ReportService:
             "lowest_priced": self._enrich_product(priced[0]) if priced else None,
         }
 
-    def supplier_report(self):
+    def supplier_report(self) -> dict[str, Any]:
         products_per_supplier = Counter(
             p["supplier_id"] for p in self.store["products"]
         )
-        purchases_per_supplier = Counter(
-            p["supplier_id"] for p in self.store["purchases"]
-        )
+        completed = [p for p in self.store["purchases"]
+                     if p.get("status", "Completed") == "Completed"]
+        purchases_per_supplier = Counter(p["supplier_id"] for p in completed)
         purchase_value = defaultdict(float)
-        for purchase in self.store["purchases"]:
+        for purchase in completed:
             purchase_value[purchase["supplier_id"]] += purchase["total_amount"]
 
         rows = []
@@ -341,7 +347,7 @@ class ReportService:
             "highest_purchase_value_supplier": highest,
         }
 
-    def sales_report(self):
+    def sales_report(self) -> dict[str, Any]:
         sales = self.store["sales"]
         sold_counter = Counter()
         for item in self.store["sale_items"]:
@@ -378,10 +384,67 @@ class ReportService:
             ],
         }
 
-    def purchase_report(self):
-        purchases = self.store["purchases"]
+    def profit_report(self) -> dict[str, Any]:
+        """Revenue, cost and profit per sale and in total.
+
+        New sale items carry unit_cost from sale time (exact). Old
+        items without it use the product's current purchase price and
+        are flagged estimated, per item, per sale and in the totals.
+        """
+        rows = []
+        for sale in sorted(self.store["sales"], key=lambda x: x["sale_id"]):
+            items = []
+            for item in self.store["sale_items"]:
+                if item["sale_id"] != sale["sale_id"]:
+                    continue
+                estimated = item.get("unit_cost") is None
+                if estimated:
+                    product = find_by_id(
+                        self.store["products"], "product_id", item["product_id"])
+                    unit_cost = product["purchase_price"] if product else 0.0
+                else:
+                    unit_cost = item["unit_cost"]
+                revenue = round(item["quantity"] * item["unit_price"], 2)
+                cost = round(item["quantity"] * unit_cost, 2)
+                items.append({
+                    **item,
+                    "product_name": self._product_name(item["product_id"]),
+                    "unit_cost_used": unit_cost,
+                    "revenue": revenue,
+                    "cost": cost,
+                    "profit": round(revenue - cost, 2),
+                    "estimated": estimated,
+                })
+            rows.append({
+                **sale,
+                "items": items,
+                "revenue": round(sum(i["revenue"] for i in items), 2),
+                "cost": round(sum(i["cost"] for i in items), 2),
+                "profit": round(sum(i["profit"] for i in items), 2),
+                "estimated": any(i["estimated"] for i in items),
+            })
+        exact = [i for r in rows for i in r["items"] if not i["estimated"]]
+        est = [i for r in rows for i in r["items"] if i["estimated"]]
+        return {
+            "sales": rows,
+            "total_revenue": round(sum(r["revenue"] for r in rows), 2),
+            "total_cost": round(sum(r["cost"] for r in rows), 2),
+            "total_profit": round(sum(r["profit"] for r in rows), 2),
+            "exact_profit": round(sum(i["profit"] for i in exact), 2),
+            "estimated_profit": round(sum(i["profit"] for i in est), 2),
+            "has_estimated": bool(est),
+        }
+
+    def purchase_report(self) -> dict[str, Any]:
+        # Totals count Completed purchases only; Pending/Cancelled
+        # purchases have not (or will not) brought stock in.
+        purchases = [p for p in self.store["purchases"]
+                     if p.get("status", "Completed") == "Completed"]
+        completed_ids = {p["purchase_id"] for p in purchases}
         purchased_counter = Counter()
         for item in self.store["purchase_items"]:
+            if item["purchase_id"] not in completed_ids:
+                continue
             purchased_counter[item["product_id"]] += item["quantity"]
 
         most_frequent = None
@@ -434,7 +497,8 @@ class ReportService:
             "total_sales_revenue": round(
                 sum(s["total_amount"] for s in self.store["sales"]), 2
             ),
-            "total_purchases": len(self.store["purchases"]),
+            "total_purchases": sum(1 for p in self.store["purchases"]
+                                   if p.get("status", "Completed") == "Completed"),
             "total_sales": len(self.store["sales"]),
         }
 

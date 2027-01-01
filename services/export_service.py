@@ -15,6 +15,18 @@ from typing import Any
 from services.report_service import ReportService
 
 
+def escape_csv_cell(value: Any) -> Any:
+    """Neutralise spreadsheet formula injection in text cells.
+
+    A text cell starting with =, +, -, @, tab or carriage return is
+    prefixed with a single quote so Excel/Sheets treat it as text.
+    Numeric cells are returned unchanged.
+    """
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 class ExportService:
     """Writes report data to CSV files that open in Excel/Sheets."""
 
@@ -43,8 +55,10 @@ class ExportService:
             counter += 1
         with open(path, "w", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
-            writer.writerow(headers)
-            writer.writerows(rows)
+            writer.writerow([escape_csv_cell(h) for h in headers])
+            writer.writerows(
+                [escape_csv_cell(cell) for cell in row] for row in rows
+            )
         return path
 
     def export_products(self) -> str:

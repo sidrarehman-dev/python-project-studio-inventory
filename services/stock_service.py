@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from models.stock_movement import StockMovement
-from services.data_service import find_by_id, next_id
+from services.data_service import find_by_id, next_id, atomic
 from services.product_service import stock_status
 
 if TYPE_CHECKING:
@@ -78,6 +78,7 @@ class StockService:
             )
         return rows
 
+    @atomic
     def adjust_stock(
         self, product_id: int, new_quantity: int, reason: str
     ) -> Record:

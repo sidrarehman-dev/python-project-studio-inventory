@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from models.supplier import Supplier
-from services.data_service import ensure_unique_id, find_by_id
+from services.data_service import ensure_unique_id, find_by_id, atomic
 
 if TYPE_CHECKING:
     from services.data_service import DataService
@@ -33,6 +33,7 @@ class SupplierService:
         """The live list of supplier records in the store."""
         return self.store["suppliers"]
 
+    @atomic
     def add_supplier(
         self,
         supplier_id: int,
@@ -72,6 +73,7 @@ class SupplierService:
             or keyword in supplier["supplier_name"].lower()
         ]
 
+    @atomic
     def update_supplier(self, supplier_id: int, **changes: Any) -> Record:
         """Update a supplier's fields and return the updated record.
 
@@ -92,6 +94,7 @@ class SupplierService:
         self.data_service.save_entity(self.store, "suppliers")
         return existing
 
+    @atomic
     def delete_supplier(self, supplier_id: int) -> Record:
         """Delete a supplier and return the removed record.
 

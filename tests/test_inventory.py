@@ -14,7 +14,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from services.category_service import CategoryService
-from services.data_service import DataService
+from services.data_service import DataError, DataService
 from services.product_service import ProductService
 from services.purchase_service import PurchaseService
 from services.report_service import ReportService
@@ -380,19 +380,27 @@ class TestJsonPersistence(unittest.TestCase):
             reloaded = DataService(temp_dir).load_all()
             self.assertEqual(reloaded["categories"][0]["category_name"], "Electronics")
 
-    def test_corrupted_file_backed_up_and_started_empty(self):
+    def test_corrupted_file_stops_and_leaves_original_untouched(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             bad_path = os.path.join(temp_dir, "products.json")
+            original = "{ this is not valid json"
             with open(bad_path, "w", encoding="utf-8") as handle:
-                handle.write("{ this is not valid json")
+                handle.write(original)
             data_service = DataService(temp_dir)
-            store = data_service.load_all()
-            self.assertEqual(store["products"], [])
-            self.assertTrue(os.path.exists(bad_path + ".corrupted.bak"))
-            self.assertTrue(data_service.warnings)
+            with self.assertRaises(DataError) as ctx:
+                data_service.load_all()
+            self.assertIn("products.json", str(ctx.exception))
+            self.assertIn("left untouched", str(ctx.exception))
+            # Original is byte-for-byte unchanged, never emptied.
             with open(bad_path, encoding="utf-8") as handle:
-                self.assertEqual(json.load(handle), [])
-
+                self.assertEqual(handle.read(), original)
+            backups = [n for n in os.listdir(temp_dir)
+                       if n.startswith("products.json.corrupted_")
+                       and n.endswith(".bak")]
+            self.assertEqual(len(backups), 1)
+            with open(os.path.join(temp_dir, backups[0]),
+                      encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), original)
 
 if __name__ == "__main__":
     unittest.main()
