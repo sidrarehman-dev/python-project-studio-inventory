@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-green)
 ![Storage](https://img.shields.io/badge/storage-JSON-orange)
-![Tests](https://img.shields.io/badge/tests-64%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-65%20passing-brightgreen)
 
 ## 🌐 Live HTML Preview
 
@@ -12,7 +12,9 @@
 A read-only HTML dashboard (`index.html`) showing Report Analytics, stock
 levels, sale/purchase totals, most sold items and top selling products from
 the sample data. It runs in the browser — no installation needed. The Python
-CLI (`python main.py`) remains the main application.
+CLI (`python main.py`) remains the main application. After changing the
+sample data, run `python tools/regenerate_preview.py` to refresh the
+preview data in `index.html` from `data/*.json`.
 
 
 ## 1. Project Title
@@ -77,7 +79,7 @@ Listings and reports use aligned boxed tables with right-aligned numbers and mon
 | Reports, calculations, and analytics | 5 | Menu 9, dashboard, category summary, top products, CSV export |
 | Python code structure, validation, and exception handling | 5 | `models/` + `services/` layers, type hints, docstrings |
 | JSON persistence and data handling | 3 | `data/` JSON files, atomic saves, backup/restore |
-| README.md, screenshots, testing, and GitHub submission | 7 | This README, `screenshots/`, 64 automated tests |
+| README.md, screenshots, testing, and GitHub submission | 7 | This README, `screenshots/`, 65 automated tests |
 
 ## 4. Database Design
 
@@ -198,6 +200,7 @@ Only the Python standard library is used; there are no external dependencies.
 python-project-studio-inventory/
 ├── main.py                     # Thin entry point (python main.py)
 ├── index.html                  # Standalone HTML dashboard preview (browser)
+├── tools/regenerate_preview.py # Regenerates index.html data from data/*.json
 ├── menus/                      # CLI menus split from main.py
 │   ├── app.py                  # InventoryApp wiring + main menu
 │   ├── helpers.py              # Presentation, tables, input prompts
@@ -358,7 +361,16 @@ Trying to sell more than the available stock is rejected and stock is left uncha
 
 ## 11. Screenshots
 
-All screenshots below are genuine captures of the running application using the included sample data. **Screenshots to retake after the improvement pass** (menu text changed; do not reuse the old captures for these): 06 purchase creation (now offers Pending), 17 supplier and purchase reports (Completed-only totals), and a new profit-report screenshot (menu 9 → 10) plus a Pending purchase complete/cancel screenshot should be added. The remaining screenshots are unchanged.
+All screenshots below are genuine captures of the running application using the included sample data.
+
+**Screenshots still to capture / retake** (checked against the current app; menu text changed in the improvement pass, so do not reuse the old captures for these):
+
+- [ ] Retake `06_purchase_creation.png` — purchase creation now offers saving as Pending (stock unchanged).
+- [ ] Retake `17_supplier_and_purchase_reports.png` — purchase totals now count Completed purchases only.
+- [ ] New `23_profit_report.png` — Profit Report (menu 9 → 10), showing revenue, cost, profit and Exact/Estimated basis.
+- [ ] New `24_pending_purchase.png` — Pending purchase complete/cancel (menu 4 → 3 / 4 → 4).
+
+The remaining screenshots (01–05, 07–16, 18–22) still match the current app.
 
 **Dashboard and main application menu** — store header, date, quick stats and stock alert.
 
@@ -380,7 +392,7 @@ All screenshots below are genuine captures of the running application using the 
 
 ![Product details](screenshots/05_product_details.png)
 
-**Purchase creation** — two items, subtotals, total, stock-after preview and confirmation before stock is increased.
+**Purchase creation** — two items, subtotals, total, stock-after preview and confirmation; can also be saved as Pending (retake pending, see list above).
 
 ![Purchase creation](screenshots/06_purchase_creation.png)
 
@@ -458,7 +470,7 @@ Run them with:
 python -m unittest discover -s tests -v
 ```
 
-**Result: 64 tests ran, all passed (`OK`).**
+**Result: 65 tests ran, all passed (`OK`).**
 
 | # | Test Case | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- |
