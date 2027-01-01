@@ -5,6 +5,16 @@
 ![Storage](https://img.shields.io/badge/storage-JSON-orange)
 ![Tests](https://img.shields.io/badge/tests-64%20passing-brightgreen)
 
+## 🌐 Live HTML Preview
+
+**[▶ Open the live dashboard preview](https://sidrarehman-dev.github.io/python-project-studio-inventory/)**
+
+A read-only HTML dashboard (`index.html`) showing Report Analytics, stock
+levels, sale/purchase totals, most sold items and top selling products from
+the sample data. It runs in the browser — no installation needed. The Python
+CLI (`python main.py`) remains the main application.
+
+
 ## 1. Project Title
 
 **Inventory Management System** — a menu-driven Python application for a retail store, built for the Project Studio assessment (Database Design, Relationships, Filtering, Sorting & Reporting).
